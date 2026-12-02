@@ -57,6 +57,7 @@ test "root: exactly the public factories and base enums" {
     try std.testing.expect(@hasDecl(zunit, "Duration"));
     try std.testing.expect(@hasDecl(zunit, "VolumeBase"));
     try std.testing.expect(@hasDecl(zunit, "DurationBase"));
+    try std.testing.expect(@hasDecl(zunit, "NetAddr"));
 }
 
 test "root: wrapper value surfaces" {
@@ -69,4 +70,15 @@ test "root: wrapper value surfaces" {
     try std.testing.expect(!@hasDecl(zunit.Duration(.secs).Siggy, "value64"));
     try std.testing.expect(@hasDecl(zunit.Duration(.secs).Dap, "deinit"));
     try std.testing.expect(!@hasDecl(zunit.Duration(.secs).Siggy, "deinit"));
+
+    try std.testing.expect(@hasDecl(zunit.NetAddr.Dap, "decode"));
+    try std.testing.expect(@hasDecl(zunit.NetAddr.Dap, "encode"));
+    try std.testing.expect(@hasDecl(zunit.NetAddr.Dap, "deinit"));
+    try std.testing.expect(@hasDecl(zunit.NetAddr.Siggy, "decode"));
+    try std.testing.expect(@hasDecl(zunit.NetAddr.Siggy, "encode"));
+    try std.testing.expect(!@hasDecl(zunit.NetAddr.Siggy, "deinit"));
+    try std.testing.expect(!@hasDecl(zunit.NetAddr.Dap, "value64"));
+    try std.testing.expect(!@hasDecl(zunit.NetAddr.Siggy, "value64"));
+    try std.testing.expect(!@hasDecl(zunit.NetAddr.Dap, "fromNanos"));
+    try std.testing.expect(!@hasDecl(zunit.NetAddr.Siggy, "fromNanos"));
 }

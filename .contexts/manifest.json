@@ -1,0 +1,14 @@
+{
+  "dap": {
+    "version": 3,
+    "path": ".contexts/DAP-SDK.md"
+  },
+  "mailbox": {
+    "version": 1,
+    "path": ".contexts/MAILBOX.md"
+  },
+  "siggy": {
+    "version": 1,
+    "path": ".contexts/SIGGY-SDK.md"
+  }
+}

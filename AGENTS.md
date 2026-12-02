@@ -25,19 +25,25 @@ zig fmt .               # Zig formatter; the repository is zig-fmt clean
 
 ```
 src/root.zig           public surface only: VolumeBase, DurationBase,
-                       Volume(comptime base), Duration(comptime base)
+                       Volume(comptime base), Duration(comptime base), NetAddr
 src/unit/core.zig      shared literal scanner + exact decimal engine
 src/unit/volume.zig    VolumeBase, suffixes, factor table, Namespace(base)
 src/unit/duration.zig  DurationBase, suffixes, factor table, Namespace(base)
+src/unit/netaddr.zig   Value, parse, materializers, Dap, Siggy, Namespace
 src/tests.zig          test entry point -> src/tests/root.zig
 src/tests/*.zig        SDK integration tests (dap/siggy), engine + surface tests
+src/tests/netaddr_parse.zig  parser grammar, canonicalization, purity
+src/tests/netaddr_dap.zig    dap decode/encode/defaults/deinit
+src/tests/netaddr_siggy.zig  siggy decode/encode/diagnostics/arena discipline
 ```
 
 Data flow: a namespace type returned by `Volume(base)`/`Duration(base)` has
 exactly two members, `Dap` and `Siggy`. Both are thin integer wrappers
 (`u128` bytes / `i64` nanoseconds) that delegate parsing and encoding to their
 per-kind module, which delegates token scanning and exact decimal arithmetic to
-`core.zig`. `root.zig` imports the two unit modules; nothing else is public.
+`core.zig`. `NetAddr` is a plain namespace, not a comptime factory: it has no
+base parameter and exposes the shared `Value` union plus the same two SDK
+wrappers. `root.zig` imports the three unit modules; nothing else is public.
 
 ### Layering rule
 
@@ -63,6 +69,8 @@ SDK tests cannot, because those files must not import the SDKs.
 Patterns used by existing tests:
 
 - Allocation: `std.testing.allocator` in dap/engine tests.
+- The three `netaddr_*.zig` files cover parsing, dap integration, and siggy
+  integration respectively; all three must be listed in `src/tests/root.zig`.
 - siggy: create a table type `const Config = struct { ... }` and
   `siggy.parser(Config)` at file scope, then `var p: Parser = undefined;
   p.init(allocator, value_arena.allocator(), silentPrinter)`. Use an
